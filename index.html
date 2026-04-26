@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار الكتروني - مراقبة</title>
+    <style>
+      @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 400; src: local('Tajawal Regular'), local('Tahoma'), local('Arial'); }
+      @font-face { font-family: 'Tajawal'; font-style: normal; font-weight: 700; src: local('Tajawal Bold'), local('Tahoma Bold'), local('Arial Bold'); }
+      body { font-family: 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif !important; background-color: #fdf2f4 !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; overflow-x: hidden; color: #1e293b; }
+      * { box-sizing: border-box; }
+      .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(30,41,59,0.75); display: flex; align-items: center; justify-content: center; z-index: 10000; transition: opacity 0.5s; }
+      .modal-card { background: #fff; width: 420px; border-radius: 16px; padding: 30px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; }
+      .shield-icon { margin-bottom: 15px; color: #3b82f6; }
+      .modal-title { font-size: 22px; font-weight: 700; color: #1e1b4b; margin-bottom: 15px; }
+      .student-info-box { background: #f1f5f9; border-radius: 8px; padding: 12px; margin-bottom: 20px; }
+      .student-name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+      .student-school { color: #64748b; font-size: 12px; }
+      .divider { height: 1px; background: #e2e8f0; margin: 15px 0; }
+      .perm-row { display: flex; justify-content: space-between; align-items: center; height: 52px; border-bottom: 1px solid #f1f5f9; font-size: 15px; }
+      .perm-row:last-child { border-bottom: none; }
+      .perm-right { display: flex; align-items: center; gap: 10px; }
+      .perm-icon { width: 32px; height: 32px; background: #f1f5f9; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #64748b; }
+      .perm-icon.success { background: #d1fae5; color: #10b981; }
+      .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+      .badge-pending { background: #f1f5f9; color: #64748b; }
+      .badge-success { background: #d1fae5; color: #10b981; }
+      .btn-start { width: 100%; height: 52px; background: #10b981; color: #fff; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; font-family: inherit; cursor: pointer; margin-top: 20px; }
+      .footer-note { font-size: 11px; color: #94a3b8; margin-top: 10px; }
+      .progress-container { height: 6px; background: #f1f5f9; border-radius: 3px; margin-top: 15px; overflow: hidden; display: none; }
+      .progress-bar { height: 100%; width: 0%; background: #10b981; transition: width 0.3s; }
+      .success-msg { color: #10b981; font-weight: 700; font-size: 14px; margin-top: 10px; display: none; }
+      .warning-banner { position: fixed; top: 0; left: 0; right: 0; height: 36px; background: #f59e0b; color: #fff; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; z-index: 9999; display: none; }
+      .proctor-bar { position: fixed; top: 0; left: 0; right: 0; height: 54px; background: #1e1b4b; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 9998; transition: top 0.3s; }
+      .bar-section { display: flex; align-items: center; gap: 6px; }
+      .tile { padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 6px; }
+      .tile-dark { background: #374151; } .tile-blue { background: #3b82f6; } .tile-green { background: #10b981; } .tile-red { background: #ef4444; }
+      .main-content { padding: 90px 40px 40px 40px; display: flex; gap: 30px; max-width: 1200px; margin: 0 auto; min-height: 100vh; transition: padding-top 0.3s; }
+      .sidebar { width: 280px; flex-shrink: 0; }
+      .student-card { background: #faf7f0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); position: sticky; top: 100px; text-align: center; }
+      .timer-label { font-size: 12px; color: #64748b; margin-bottom: 5px; }
+      .timer-display { font-size: 28px; font-weight: 800; color: #1e1b4b; font-family: monospace; letter-spacing: 2px; margin-bottom: 15px; }
+      .info-label { font-size: 14px; font-weight: 700; margin-bottom: 15px; }
+      .info-val-id { font-size: 12px; color: #64748b; font-family: monospace; margin-bottom: 2px; }
+      .info-val-name { font-size: 15px; font-weight: 700; color: #1e293b; margin-bottom: 2px; text-transform: uppercase; }
+      .info-val-level { font-size: 12px; color: #64748b; margin-bottom: 2px; }
+      .info-val-school { font-size: 12px; color: #64748b; }
+      .question-area { flex-grow: 1; }
+      .q-card { background: #fff; border-radius: 16px; padding: 32px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+      .q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+      .q-title { font-size: 22px; font-weight: 700; color: #1e1b4b; margin: 0; }
+      .btn-outline { background: #fff; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 6px; font-size: 14px; font-family: inherit; }
+      .q-text { font-size: 18px; line-height: 1.8; color: #1e293b; margin-bottom: 20px; text-align: center; font-weight: 500; }
+      .q-image-area { height: 160px; border-radius: 12px; background: linear-gradient(135deg,#60a5fa,#2dd4bf); display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 24px; }
+      .q-sentence { font-size: 20px; font-weight: 700; color: #1e1b4b; text-align: center; line-height: 2; margin-bottom: 30px; }
+      .answers-grid { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 40px; }
+      .ans-btn { background: #fff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px 28px; font-size: 16px; font-weight: 500; font-family: inherit; min-width: 110px; cursor: pointer; transition: all 0.2s; }
+      .ans-btn:hover { border-color: #93c5fd; background: #eff6ff; }
+      .ans-btn.selected { border-color: #10b981; background: #f0fdf4; color: #10b981; font-weight: 700; }
+      .nav-row { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 20px; }
+      .btn-nav-next { background: #10b981; color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: 700; cursor: pointer; font-family: inherit; }
+      .btn-nav-prev { background: #fff; border: 1px solid #cbd5e1; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-family: inherit; }
+      .q-indicator { color: #64748b; font-size: 14px; }
+      .tab-warning { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.85); align-items: center; justify-content: center; z-index: 10001; display: none; }
+      .tw-card { background: #fff; border-top: 4px solid #ef4444; border-radius: 12px; width: 400px; padding: 30px; text-align: center; }
+      .tw-icon { font-size: 48px; margin-bottom: 10px; }
+      .tw-title { color: #ef4444; font-size: 20px; font-weight: 700; margin-bottom: 15px; }
+      .tw-text { font-size: 15px; line-height: 1.6; margin-bottom: 25px; }
+      .tw-btn { background: #10b981; color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    </style>
+  </head>
+  <body>
+    <div class="modal-overlay" id="permModal">
+      <div class="modal-card">
+        <div class="shield-icon"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg></div>
+        <div class="modal-title">التحقق من الهوية والأجهزة</div>
+        <div class="student-info-box"><div class="student-name">PRABHSIMRAN SINGH</div><div class="student-school">Al Sabah Indian Private School</div></div>
+        <div class="divider"></div>
+        <div class="perm-row"><div class="perm-right"><div class="perm-icon" id="ic-cam">📷</div><span>الكاميرا</span></div><div class="badge badge-pending" id="bd-cam">مطلوبة</div></div>
+        <div class="perm-row"><div class="perm-right"><div class="perm-icon" id="ic-mic">🎙</div><span>الميكروفون</span></div><div class="badge badge-pending" id="bd-mic">مطلوب</div></div>
+        <div class="perm-row"><div class="perm-right"><div class="perm-icon" id="ic-scr">🖥</div><span>مشاركة الشاشة</span></div><div class="badge badge-pending" id="bd-scr">مطلوبة</div></div>
+        <div class="perm-row"><div class="perm-right"><div class="perm-icon" id="ic-full">⛶</div><span>ملء الشاشة</span></div><div class="badge badge-pending" id="bd-full">مطلوب</div></div>
+        <div class="progress-container" id="progCont"><div class="progress-bar" id="progBar"></div></div>
+        <div class="success-msg" id="succMsg">🎉 تم التحقق بنجاح! جار فتح الاختبار...</div>
+        <button class="btn-start" id="btnStart" onclick="startVerification()">ابدأ التحقق الآن ←</button>
+        <div class="footer-note" id="ftNote">⚡ لن يبدأ العداد قبل اكتمال التحقق وبدء الجلسة</div>
+      </div>
+    </div>
+    <div class="warning-banner" id="warnBanner">⚠️ تحذير: إيقاف مشاركة الشاشة — نقاط المخالفة: <span id="warnScore">25</span>/70</div>
+    <div class="proctor-bar" id="procBar">
+      <div class="bar-section"><div class="tile tile-dark">الجلسة: 105428</div><div class="tile tile-dark">❤ متصل</div></div>
+      <div class="bar-section">
+        <div class="tile tile-dark" id="scoreTile" style="color:#10b981">💚 نقاط المخالفة: <span id="tileScore">0</span>/70</div>
+        <div class="tile tile-blue">⛶ ملء الشاشة ✓</div>
+        <div class="tile tile-green" id="scrTile">🖥 تمت مشاركة الشاشة ✓</div>
+        <div class="tile tile-blue">🎙 الميكروفون ✓</div>
+        <div class="tile tile-blue">📷 الكاميرا ✓</div>
+      </div>
+    </div>
+    <div class="main-content" id="mainCont">
+      <div class="sidebar"><div class="student-card">
+        <div class="timer-label">⏱ بداية الوقت</div>
+        <div class="timer-display" id="timer">00 : 58 : 21</div>
+        <div class="divider"></div>
+        <div class="info-label">بيانات الطالب</div>
+        <div class="info-val-id">9a21f40a</div>
+        <div class="info-val-name">PRABHSIMRAN SINGH</div>
+        <div class="info-val-level">(A) المستوى Level 8</div>
+        <div class="info-val-school">Al Sabah Indian Private School</div>
+      </div></div>
+      <div class="question-area"><div class="q-card">
+        <div class="q-header"><button class="btn-outline">عداد الأسئلة</button><h2 class="q-title">سؤال 1</h2></div>
+        <div class="q-text">اقرأ النص، ثم حدّد خبر «إنّ» في الجملة.</div>
+        <div class="q-image-area">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="#fff"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        </div>
+        <div class="q-sentence">إنّ التطوعَ غايةٌ نبيلةٌ يسعى إليها كثيرٌ من الشباب لخدمة المجتمع.</div>
+        <div class="answers-grid">
+          <button class="ans-btn" onclick="selectAns(this)">التطوعَ</button>
+          <button class="ans-btn selected" onclick="selectAns(this)">غايةٌ</button>
+          <button class="ans-btn" onclick="selectAns(this)">نبيلةٌ</button>
+          <button class="ans-btn" onclick="selectAns(this)">يسعى</button>
+        </div>
+        <div class="nav-row">
+          <button class="btn-nav-prev">← السابق</button>
+          <span class="q-indicator">1 / 40</span>
+          <button class="btn-nav-next">السؤال التالي ←</button>
+        </div>
+      </div></div>
+    </div>
+    <div class="tab-warning" id="tabWarning">
+      <div class="tw-card">
+        <div class="tw-icon">⚠️</div>
+        <div class="tw-title">تحذير: تم رصد تبديل التبويب!</div>
+        <div class="tw-text">هذا هو التبديل رقم <span id="twCount">1</span> من 3 المسموح بها.</div>
+        <button class="tw-btn" onclick="closeWarning()">العودة إلى الاختبار</button>
+      </div>
+    </div>
+    <script>
+      function startVerification() {
+        document.getElementById('btnStart').style.display='none';
+        document.getElementById('ftNote').style.display='none';
+        document.getElementById('progCont').style.display='block';
+        const items=['cam','mic','scr','full']; let delay=0;
+        items.forEach((item,index)=>{
+          setTimeout(()=>{
+            document.getElementById('bd-'+item).className='badge badge-success';
+            document.getElementById('bd-'+item).innerText='تم المنح ✓';
+            document.getElementById('ic-'+item).className='perm-icon success';
+            document.getElementById('progBar').style.width=(index+1)*25+'%';
+            if(index===items.length-1){setTimeout(()=>{document.getElementById('succMsg').style.display='block';setTimeout(()=>{document.getElementById('permModal').style.opacity='0';setTimeout(()=>{document.getElementById('permModal').style.display='none';},500);startTimer();},1500);},400);}
+          },delay); delay+=300;
+        });
+      }
+      function selectAns(btn){document.querySelectorAll('.ans-btn').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');}
+      let time=58*60+21;
+      function startTimer(){setInterval(()=>{time--;let m=String(Math.floor(time/60)).padStart(2,'0');let s=String(time%60).padStart(2,'0');document.getElementById('timer').innerText='00 : '+m+' : '+s;},1000);}
+      let riskScore=0,switchCount=0;
+      document.addEventListener('visibilitychange',()=>{
+        if(document.visibilityState==='hidden'&&document.getElementById('permModal').style.display==='none'){
+          switchCount++;riskScore+=25;
+          document.getElementById('warnScore').innerText=riskScore;
+          document.getElementById('twCount').innerText=switchCount;
+          document.getElementById('warnBanner').style.display='flex';
+          document.getElementById('procBar').style.top='36px';
+          document.getElementById('mainCont').style.paddingTop='126px';
+          let s=document.getElementById('scrTile');s.className='tile tile-red';s.innerText='🖥 الشاشة مقفولة ✗';
+          document.getElementById('scoreTile').style.color='#ef4444';
+          document.getElementById('scoreTile').innerHTML='❤ نقاط المخالفة: <span id="tileScore">'+riskScore+'</span>/70';
+          document.getElementById('tabWarning').style.display='flex';
+        }
+      });
+      function closeWarning(){document.getElementById('tabWarning').style.display='none';}
+    </script>
+  </body>
+</html>
